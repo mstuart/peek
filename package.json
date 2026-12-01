@@ -58,7 +58,7 @@
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "ultracite": "7.10.2",
+    "ultracite": "7.12.4",
     "vitest": "^4.1.10"
   },
   "engines": {
