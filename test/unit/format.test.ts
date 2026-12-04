@@ -28,6 +28,11 @@ describe("formatCost", () => {
   it("negative amounts carry a leading sign", () => {
     expect(formatCost(-1.5)).toBe("-$1.50");
   });
+
+  it("groups whole-dollar thousands without changing the sign or precision", () => {
+    expect(formatCost(1234.5)).toBe("$1,234.50");
+    expect(formatCost(-1_000_001.25)).toBe("-$1,000,001.25");
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -107,5 +112,11 @@ describe("buildReportData headline.costLabel", () => {
     const session = makeSession([makeTurn(0.5)]);
     const data = buildReportData(session, new Date(0), "test");
     expect(data.headline.costLabel).toBe("$0.50");
+  });
+
+  it("groups large aggregated costs", () => {
+    const session = makeSession([makeTurn(1000), makeTurn(234.5)]);
+    const data = buildReportData(session, new Date(0), "test");
+    expect(data.headline.costLabel).toBe("$1,234.50");
   });
 });
