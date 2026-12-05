@@ -11,10 +11,10 @@
 // what test/unit/commands.test.ts snapshots. loadAllEntries/runListCommand
 // are the I/O half (discovery, parse, stdout).
 
-import { homedir } from "node:os";
 import type { Command } from "commander";
 import { loadCache, type TotalsCacheRow, toCacheRow } from "../cache/totals.js";
 import { priceSession, sessionTotals } from "../engine/accounting.js";
+import { shortenCwd } from "../model/format.js";
 import type { HarnessId, Session, SessionRef } from "../model/types.js";
 import { serializeJSON } from "../render/json.js";
 import { formatCompact, formatNumber, renderTable } from "../render/table.js";
@@ -75,25 +75,8 @@ export interface CachedListEntry {
  * parse; miss -> parse -> upsert, docs/DESIGN.md § Other v2 subsystems (Lane B)). */
 export type ListReportEntry = ListEntry | CachedListEntry;
 
-const HOME = homedir();
-
 function shortId(id: string): string {
   return id.length > 8 ? id.slice(0, 8) : id;
-}
-
-/** "/Users/me/git/peek" -> "~/git/peek". Long paths keep the first segment
- * and last two, eliding the middle, rather than a hard character truncation
- * that could cut mid-directory-name. */
-function shortenCwd(cwd: string, maxLen = 40): string {
-  const withHome = cwd.startsWith(HOME) ? `~${cwd.slice(HOME.length)}` : cwd;
-  if (withHome.length <= maxLen) {
-    return withHome;
-  }
-  const parts = withHome.split("/");
-  if (parts.length <= 3) {
-    return withHome;
-  }
-  return `${parts[0]}/…/${parts.slice(-2).join("/")}`;
 }
 
 function countCompactions(session: Session): number {

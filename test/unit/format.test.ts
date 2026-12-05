@@ -5,9 +5,12 @@
 // rather than a divergent local copy (report.ts previously used an `abs < 1`
 // 4dp threshold, which rendered $0.50 as "$0.5000").
 
+import { homedir } from "node:os";
+import { sep } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildListRow } from "../../src/commands/list.js";
 import { buildReportData } from "../../src/commands/report.js";
-import { formatCost } from "../../src/model/format.js";
+import { formatCost, shortenCwd } from "../../src/model/format.js";
 import type {
   Composition,
   CostBreakdown,
@@ -27,6 +30,11 @@ describe("formatCost", () => {
 
   it("negative amounts carry a leading sign", () => {
     expect(formatCost(-1.5)).toBe("-$1.50");
+  });
+
+  it("groups whole-dollar thousands without changing the sign or precision", () => {
+    expect(formatCost(1234.5)).toBe("$1,234.50");
+    expect(formatCost(-1_000_001.25)).toBe("-$1,000,001.25");
   });
 });
 
@@ -107,5 +115,43 @@ describe("buildReportData headline.costLabel", () => {
     const session = makeSession([makeTurn(0.5)]);
     const data = buildReportData(session, new Date(0), "test");
     expect(data.headline.costLabel).toBe("$0.50");
+  });
+
+  it("groups large aggregated costs", () => {
+    const session = makeSession([makeTurn(1000), makeTurn(234.5)]);
+    const data = buildReportData(session, new Date(0), "test");
+    expect(data.headline.costLabel).toBe("$1,234.50");
+  });
+});
+
+describe("working-directory labels", () => {
+  it("shortens the home directory and its descendants", () => {
+    const home = homedir();
+    const suffix = `${sep}project`;
+    expect(shortenCwd(home)).toBe("~");
+    expect(shortenCwd(`${home}${suffix}`)).toBe(`~${suffix}`);
+  });
+
+  it("does not relabel a sibling directory sharing the home prefix", () => {
+    const cwd = `${homedir()}-other${sep}project`;
+    expect(shortenCwd(cwd, Number.POSITIVE_INFINITY)).toBe(cwd);
+  });
+
+  it("uses the same directory boundary when building a list row", () => {
+    const cwd = `${homedir()}-other`;
+    const session = { ...makeSession([makeTurn(0.5)]), cwd };
+    const row = buildListRow({
+      ref: {
+        harness: "claude-code",
+        id: "session-1",
+        kind: "main",
+        mtime: new Date(0),
+        path: "fixture.jsonl",
+        sizeBytes: 0,
+      },
+      session,
+    });
+    expect(row.cwdLabel).toBe(shortenCwd(cwd));
+    expect(row.cwdLabel).not.toContain("~");
   });
 });
