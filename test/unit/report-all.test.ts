@@ -354,6 +354,7 @@ describe("runReportAllCommand", () => {
     process.chdir(outDir);
     try {
       await runReportAllCommand({
+        harness: "claude-code",
         roots: { "claude-code": [CLAUDE_FIXTURES_ROOT] },
       });
       const html = await readFile(join(outDir, "peek-dashboard.html"), "utf8");

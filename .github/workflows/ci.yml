@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Ultracite check
+        # Ultracite's tooling requires Node 22 or newer.
+        if: matrix.node-version != 20
         run: npm run lint
       - run: npm run typecheck
       - run: npm test
