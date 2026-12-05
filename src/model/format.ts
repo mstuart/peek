@@ -6,6 +6,7 @@
 // re-exports formatCost for its existing importers).
 
 import { homedir } from "node:os";
+import { sep } from "node:path";
 
 const WHOLE_DOLLAR_GROUP = /\B(?=(\d{3})+\.)/g;
 
@@ -19,6 +20,7 @@ export function formatCost(usd: number): string {
 }
 
 const CWD_HOME = homedir();
+const CWD_HOME_PREFIX = CWD_HOME.endsWith(sep) ? CWD_HOME : `${CWD_HOME}${sep}`;
 
 /** "/Users/me/git/peek" -> "~/git/peek"; mid-truncates anything still over
  * `maxLen` after the home-swap to "<first>/…/<last two>" (e.g. a project two
@@ -27,9 +29,14 @@ const CWD_HOME = homedir();
  * render/html.ts's shareable single-session report can shorten its
  * Working-directory row the same way, instead of embedding the full path. */
 export function shortenCwd(cwd: string, maxLen = 40): string {
-  const withHome = cwd.startsWith(CWD_HOME)
-    ? `~${cwd.slice(CWD_HOME.length)}`
-    : cwd;
+  let withHome = cwd;
+  if (cwd === CWD_HOME) {
+    withHome = "~";
+  } else if (cwd.startsWith(CWD_HOME_PREFIX)) {
+    withHome = `~${sep}${cwd.slice(CWD_HOME_PREFIX.length)}`;
+  } else if (cwd.startsWith(`${CWD_HOME}/`)) {
+    withHome = `~${cwd.slice(CWD_HOME.length)}`;
+  }
   if (withHome.length <= maxLen) {
     return withHome;
   }
