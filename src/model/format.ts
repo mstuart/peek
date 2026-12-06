@@ -10,13 +10,15 @@ import { sep } from "node:path";
 
 const WHOLE_DOLLAR_GROUP = /\B(?=(\d{3})+\.)/g;
 
-/** "1234.5" -> "$1,234.50". Sub-cent positive amounts (real but rounds to
- * "$0.00" at 2dp — misleadingly reads as free) get 4dp instead. */
+/** "1234.5" -> "$1,234.50". Sub-cent amounts get 4dp; if that still
+ * rounds to zero, show one significant digit so a real cost is not hidden. */
 export function formatCost(usd: number): string {
   const sign = usd < 0 ? "-" : "";
   const abs = Math.abs(usd);
   const decimals = abs > 0 && abs < 0.01 ? 4 : 2;
-  return `${sign}$${abs.toFixed(decimals).replace(WHOLE_DOLLAR_GROUP, ",")}`;
+  const fixed = abs.toFixed(decimals);
+  const amount = abs > 0 && Number(fixed) === 0 ? abs.toPrecision(1) : fixed;
+  return `${sign}$${amount.replace(WHOLE_DOLLAR_GROUP, ",")}`;
 }
 
 const CWD_HOME = homedir();
