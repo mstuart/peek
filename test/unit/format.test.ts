@@ -28,6 +28,12 @@ describe("formatCost", () => {
     expect(formatCost(0.005)).toBe("$0.0050");
   });
 
+  it("does not round a nonzero micro-cost to a free-looking zero", () => {
+    expect(formatCost(0.000_012_3)).toBe("$0.00001");
+    expect(formatCost(-0.000_004_2)).toBe("-$0.000004");
+    expect(formatCost(0)).toBe("$0.00");
+  });
+
   it("negative amounts carry a leading sign", () => {
     expect(formatCost(-1.5)).toBe("-$1.50");
   });
