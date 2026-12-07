@@ -53,8 +53,9 @@ function formatWallMs(ms: number): string {
   if (totalSeconds < 60) {
     return `${totalSeconds.toFixed(1)}s`;
   }
-  const totalMinutes = Math.floor(totalSeconds / 60);
-  const seconds = Math.round(totalSeconds % 60);
+  const roundedSeconds = Math.round(totalSeconds);
+  const totalMinutes = Math.floor(roundedSeconds / 60);
+  const seconds = roundedSeconds % 60;
   return `${totalMinutes}m ${String(seconds).padStart(2, "0")}s`;
 }
 
