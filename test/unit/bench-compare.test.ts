@@ -106,6 +106,26 @@ describe("groupCells", () => {
 });
 
 describe("buildCompareTable — success rate / median / delta arithmetic", () => {
+  it("carries rounded wall time seconds into the next minute", () => {
+    const table = buildCompareTable(
+      [
+        trial({ configName: "a", wallMs: 179_500 }),
+        trial({ configName: "b", wallMs: 60_000 }),
+        trial({ configName: "a", taskName: "shorter", wallMs: 119_499 }),
+        trial({ configName: "b", taskName: "shorter", wallMs: 119_500 }),
+      ],
+      "a",
+      "b"
+    );
+    expect(table.cells.map((cell) => cell.medianWallLabel)).toEqual([
+      "3m 00s",
+      "1m 00s",
+      "1m 59s",
+      "2m 00s",
+    ]);
+    expect(table.deltas[0]?.wallDeltaLabel).toContain("-2m 00s");
+  });
+
   it("computes success rate and an even-count median (average of two middles)", () => {
     const results = [
       trial({
