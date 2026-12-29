@@ -30,6 +30,12 @@ describe("formatCompact", () => {
     expect(formatCompact(1_200_000)).toBe("1.2M");
   });
 
+  it("promotes a rounded thousand-k token count to millions", () => {
+    expect(formatCompact(999_949)).toBe("999.9k");
+    expect(formatCompact(999_950)).toBe("1.0M");
+    expect(formatCompact(-999_999)).toBe("-1.0M");
+  });
+
   it("preserves the sign on negative values", () => {
     expect(formatCompact(-2500)).toBe("-2.5k");
   });

@@ -26,7 +26,8 @@ export function formatCompact(value: number): string {
   if (abs < 1000) {
     return sign + Math.round(abs).toString();
   }
-  if (abs < 1_000_000) {
+  // At this boundary, rounding to one decimal in thousands reaches 1000.0k.
+  if (abs < 999_950) {
     return `${sign}${(abs / 1000).toFixed(1)}k`;
   }
   return `${sign}${(abs / 1_000_000).toFixed(1)}M`;
