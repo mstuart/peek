@@ -53,6 +53,17 @@ describe("renderBar", () => {
 });
 
 describe("renderTable", () => {
+  it("aligns an unlimited report with many rows", () => {
+    const rows = Array.from({ length: 150_000 }, () => ["1"]);
+    rows.push(["999,999"]);
+    const table = renderTable([{ align: "right", header: "tokens" }], rows);
+
+    const lines = table.split("\n");
+    expect(lines).toHaveLength(rows.length + 1);
+    expect(lines[1]).toBe("      1");
+    expect(lines.at(-1)).toBe("999,999");
+  });
+
   it("right-aligns a numeric column so shorter values line up at the same column position", () => {
     const table = renderTable(
       [

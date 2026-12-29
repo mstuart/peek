@@ -70,7 +70,10 @@ export function renderTable(
   rows: readonly string[][]
 ): string {
   const widths = columns.map((col, i) =>
-    Math.max(col.header.length, ...rows.map((row) => (row[i] ?? "").length))
+    rows.reduce(
+      (width, row) => Math.max(width, row[i]?.length ?? 0),
+      col.header.length
+    )
   );
 
   const padCell = (text: string, width: number, align: ColumnAlign): string =>
