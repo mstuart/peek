@@ -146,6 +146,25 @@ describe("cache/totals", () => {
     ).toBeUndefined();
   });
 
+  it("reparses sessions whose cached timestamps cannot be read as dates", async () => {
+    const valid = makeRow();
+    const invalidStart = makeRow({
+      path: "/fake/invalid-start.jsonl",
+      startedAt: "invalid",
+    });
+    const invalidEnd = makeRow({
+      endedAt: "invalid",
+      path: "/fake/invalid-end.jsonl",
+    });
+    const cache = await loadCache(cachePath);
+    await cache.upsert([valid, invalidStart, invalidEnd]);
+
+    const reloaded = await loadCache(cachePath);
+    expect(reloaded.lookup(refFor(valid))).toEqual(valid);
+    expect(reloaded.lookup(refFor(invalidStart))).toBeUndefined();
+    expect(reloaded.lookup(refFor(invalidEnd))).toBeUndefined();
+  });
+
   it("treats a row with non-finite/negative numeric fields as a cache miss, not a poisoned hit", async () => {
     const good = makeRow();
     const poisoned = makeRow({
