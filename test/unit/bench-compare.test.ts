@@ -341,6 +341,19 @@ describe("buildCompareTable — success rate / median / delta arithmetic", () =>
     ]);
   });
 
+  it("keeps unrelated trials out of the missing-side comparison", () => {
+    const results = [
+      trial({ configName: "a", taskName: "shared" }),
+      trial({ configName: "b", taskName: "shared" }),
+      trial({ configName: "c", taskName: "unrelated" }),
+    ];
+    const table = buildCompareTable(results, "a", "b");
+
+    expect(table.cells.map(({ taskName }) => taskName)).toContain("unrelated");
+    expect(table.deltas.map(({ taskName }) => taskName)).toEqual(["shared"]);
+    expect(table.missing).toEqual([]);
+  });
+
   it("overall summary row aggregates across ALL tasks per config", () => {
     const results = [
       trial({
@@ -498,9 +511,9 @@ describe("bench report table structure", () => {
 
   it("printCompareTable writes the config names, a missing-task note, and every delta row to stdout", () => {
     const results = [
-      trial({ configName: "a", taskName: "only-a" }),
-      trial({ configName: "a", taskName: "both" }),
-      trial({ configName: "b", taskName: "both" }),
+      trial({ configName: "config-a", taskName: "only-a" }),
+      trial({ configName: "config-a", taskName: "both" }),
+      trial({ configName: "config-b", taskName: "both" }),
     ];
     const table = buildCompareTable(results, "config-a", "config-b");
     const writes: string[] = [];
@@ -518,8 +531,9 @@ describe("bench report table structure", () => {
     const out = writes.join("");
     expect(out).toContain("config-a");
     expect(out).toContain("config-b");
-    expect(out).toContain("only-a");
+    expect(out).toContain("only-a (no trials for config-b)");
     expect(out).toContain("both");
+    expect(out).not.toContain("no task ran under both configs");
   });
 });
 
