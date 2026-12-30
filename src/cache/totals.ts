@@ -101,10 +101,16 @@ function isValidRow(value: unknown): value is TotalsCacheRow {
   if (!isFiniteNonNegative(r.compactions)) {
     return false;
   }
-  if (typeof r.startedAt !== "string") {
+  if (
+    typeof r.startedAt !== "string" ||
+    !Number.isFinite(Date.parse(r.startedAt))
+  ) {
     return false;
   }
-  if (typeof r.endedAt !== "string") {
+  if (
+    typeof r.endedAt !== "string" ||
+    !Number.isFinite(Date.parse(r.endedAt))
+  ) {
     return false;
   }
   if (typeof r.cwd !== "string") {
