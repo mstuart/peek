@@ -327,9 +327,9 @@ export function buildCompareTable(
     const b = byConfig?.get(configB);
     if (a && b) {
       deltas.push(buildDeltaRow(taskName, a, b));
-    } else if (!a) {
+    } else if (b) {
       missing.push({ missingConfig: "a", taskName });
-    } else if (!b) {
+    } else if (a) {
       missing.push({ missingConfig: "b", taskName });
     }
   }
